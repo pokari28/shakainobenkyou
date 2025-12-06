@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>社会科 一問一答チャレンジ！</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .game-container {
+            background-color: white;
+            width: 480px; 
+            height: 600px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 4px solid #ff99cc;
+            display: flex;
+            flex-direction: row;
+            position: relative;
+        }
+
+        #mute-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            border: 2px solid #ff99cc;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        #title-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: opacity 0.3s;
+        }
+        .title-text {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff6699;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 #fff;
+        }
+        .title-img {
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 20px;
+        }
+        
+        .btn-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; 
+            width: 80%;
+        }
+        .start-btn {
+            color: white;
+            border: none;
+            padding: 15px 0;
+            border-radius: 30px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+            width: 100%;
+        }
+        .start-btn:active { transform: scale(0.95); }
+        
+        .beginner-mode {
+            background-color: #43e97b; 
+            border: 2px solid #38f9d7;
+        }
+        .normal-mode {
+            background-color: #ff6699;
+            border: 2px solid #ff99cc;
+        }
+
+        .highscore-text {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .side-panel {
+            width: 60px;
+            background-color: #fff0f5;
+            border-left: 2px solid #ff99cc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 0;
+            z-index: 20;
+        }
+
+        .point-label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #ff6699;
+            writing-mode: vertical-rl;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .gauge-container {
+            width: 20px;
+            height: 100%;
+            background-color: #fff;
+            border: 2px solid #ff99cc;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column-reverse;
+        }
+        .gauge-fill {
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(0deg, #4facfe 0%, #00f2fe 100%);
+            transition: height 0.5s ease-out, background 0.5s;
+        }
+        .score-num {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .character-area {
+            background-color: #ffebf5;
+            height: 320px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            position: relative;
+            overflow: hidden;
+        }
+        .character-img {
+            width: 360px;
+            height: 360px;
+            object-fit: contain;
+            transition: transform 0.2s;
+            margin-bottom: -40px; 
+            z-index: 1;
+        }
+        
+        .speech-bubble {
+            position: absolute;
+            bottom: 10px; 
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+            padding: 12px 16px;
+            width: 90%;
+            min-height: 50px;
+            border: 2px solid #333;
+            font-weight: 900;
+            color: #000; 
+            text-shadow: 2px 2px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+            z-index: 10;
+            font-size: 18px;
+            line-height: 1.5;
+            text-align: left;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .quiz-area { 
+            flex: 1;
+            padding: 20px; 
+            background-color: white;
+            z-index: 5;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .question-text {
+            font-size: 18px; 
+            margin-bottom: 20px;
+            font-weight: bold;
+            min-height: 60px;
+        }
+
+        .options-grid { display: grid; gap: 8px; }
+        button {
+            background-color: #4da6ff;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #3385cc; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        
+        .correct-anim { animation: jump 0.5s; }
+        .wrong-anim { animation: shake 0.5s; }
+
+        @keyframes jump { 0% { transform: translateY(0); } 50% { transform: translateY(-20px); } 100% { transform: translateY(0); } }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } 100% { transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="mute-btn" onclick="toggleMute()">🔊</div>
+
+    <div id="title-screen">
+        <h1 class="title-text">社会科<br>一問一答チャレンジ！</h1>
+        <img src="normal.png" alt="タイトル画像" class="title-img">
+        
+        <div class="btn-area">
+            <button class="start-btn beginner-mode" onclick="startGame('beginner')">🔰 初心者モード (10問)</button>
+            <button class="start-btn normal-mode" onclick="startGame('normal')">🔥 通常モード (30問)</button>
+        </div>
+
+        <div class="highscore-text">最高ポイント: <span id="highscore-num">0</span>%</div>
+    </div>
+
+    <div class="main-content">
+        <div class="character-area">
+            <img id="char-img" src="normal.png" alt="キャラクター画像" class="character-img">
+            <div id="char-voice" class="speech-bubble"></div>
+        </div>
+        <div class="quiz-area">
+            <div id="question-text" class="question-text">読み込み中...</div>
+            <div id="options" class="options-grid"></div>
+        </div>
+    </div>
+
+    <div class="side-panel">
+        <span class="point-label">ポイント</span>
+        <div class="gauge-container">
+            <div id="gauge-fill" class="gauge-fill"></div>
+        </div>
+        <span id="score-text" class="score-num">0%</span>
+    </div>
+</div>
+
+<script src="questions.js"></script>
+
+<script>
+    // エラーハンドリング：もしJSエラーが起きたら画面に表示する
+    window.onerror = function(msg, url, line) {
+        document.getElementById("question-text").innerText = "エラーが発生しました:\n" + msg + "\n(Line: " + line + ")";
+        document.getElementById("title-screen").style.display = 'none'; // 強制的にタイトルを消す
+    };
+
+    const images = {
+        normal: "normal.png",
+        normal10: "normal10.png",
+        normal20: "normal20.png",
+        normal30: "normal30.png",
+        good: "good.png",
+        bad: "bad.png",
+        special: "special.png",
+        special20: "special20.png",
+        special30: "special30.png",
+        special_max: "special_max.png"
+    };
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+    let isMuted = false;
+    let bgmOsc = null;
+    let bgmGain = null;
+    let bgmTimer = null;
+    let currentScoreData = [];
+    let noteIndex = 0;
+    let baseTempo = 150;
+
+    const NOTES = {
+        'C3': 130.81, 'D3': 146.83, 'E3': 164.81, 'F3': 174.61, 'G3': 196.00, 'A3': 220.00, 'B3': 246.94,
+        'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88,
+        'C5': 523.25, 'D5': 587.33, 'E5': 659.25, 'F5': 698.46, 'G5': 783.99, 'A5': 880.00, 'B5': 987.77,
+        'R': 0 
+    };
+
+    const bgmScores = {
+        beginner: [
+            {n:'G4',l:2}, {n:'E4',l:1}, {n:'C4',l:1}, {n:'G4',l:2}, {n:'E4',l:2}, 
+            {n:'A4',l:2}, {n:'F4',l:1}, {n:'D4',l:1}, {n:'A4',l:2}, {n:'F4',l:2},
+            {n:'E4',l:2}, {n:'D4',l:2}, {n:'C4',l:2}, {n:'B3',l:2}, {n:'C4',l:4}, {n:'R',l:2}
+        ],
+        level0: [
+            {n:'C4',l:2}, {n:'E4',l:2}, {n:'G4',l:2}, {n:'E4',l:2}, {n:'C4',l:2}, {n:'G4',l:2}, {n:'C5',l:4},
+            {n:'A4',l:2}, {n:'F4',l:2}, {n:'D4',l:2}, {n:'F4',l:2}, {n:'E4',l:2}, {n:'D4',l:2}, {n:'C4',l:4}
+        ],
+        level10: [
+            {n:'G4',l:1}, {n:'A4',l:1}, {n:'B4',l:1}, {n:'C5',l:1}, {n:'D5',l:2}, {n:'C5',l:2},
+            {n:'B4',l:1}, {n:'A4',l:1}, {n:'G4',l:1}, {n:'F4',l:1}, {n:'E4',l:2}, {n:'G4',l:2},
+            {n:'F4',l:1}, {n:'F4',l:1}, {n:'E4',l:1}, {n:'E4',l:1}, {n:'D4',l:1}, {n:'D4',l:1}, {n:'G4',l:2}
+        ],
+        level20: [
+            {n:'A3',l:1}, {n:'A3',l:1}, {n:'C4',l:1}, {n:'E4',l:1}, {n:'A4',l:2}, {n:'R',l:1}, {n:'G4',l:1},
+            {n:'F4',l:2}, {n:'E4',l:2}, {n:'D4',l:2}, {n:'E4',l:2}, {n:'A3',l:1}, {n:'B3',l:1}, {n:'C4',l:1}, {n:'D4',l:1}, {n:'E4',l:4}
+        ],
+        level30: [
+            {n:'C5',l:1}, {n:'G4',l:1}, {n:'E4',l:1}, {n:'C4',l:1}, {n:'G4',l:1}, {n:'C5',l:1}, {n:'E5',l:2},
+            {n:'F5',l:1}, {n:'C5',l:1}, {n:'A4',l:1}, {n:'F4',l:1}, {n:'A4',l:1}, {n:'C5',l:1}, {n:'F5',l:2},
+            {n:'G5',l:1}, {n:'F5',l:1}, {n:'E5',l:1}, {n:'D5',l:1}, {n:'C5',l:1}, {n:'B4',l:1}, {n:'C5',l:2}
+        ]
+    };
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    // --- State Variables ---
+    let currentQIndex = 0;
+    let score = 0;
+    let quizData = [];
+    let highScore = localStorage.getItem('socialQuizHighScore') || 0;
+    let isQuestionFailed = false;
+    let currentMode = 'normal';
+
+    const titleScreen = document.getElementById("title-screen");
+    const highscoreNum = document.getElementById("highscore-num");
+    const charImg = document.getElementById("char-img");
+    const questionText = document.getElementById("question-text");
+    const optionsDiv = document.getElementById("options");
+    const gaugeFill = document.getElementById("gauge-fill");
+    const scoreText = document.getElementById("score-text");
+
+    highscoreNum.innerText = highScore;
+
+    // --- Start Game ---
+    function startGame(mode) {
+        // ★最優先：タイトル画面を消す（DOM操作）
+        titleScreen.style.display = 'none'; 
+        
+        // ★その次に：オーディオ初期化（エラーが起きても無視する）
+        try {
+            initAudio();
+            playStartSound();
+        } catch(e) {
+            console.log("Audio Init Warning: " + e);
+        }
+
+        // ゲーム初期化
+        currentMode = mode;
+        try {
+            startGeneratedBGM(currentMode, 0);
+        } catch(e) {
+            console.log("BGM Warning: " + e);
+        }
+        
+        initGame();
+    }
+
+    function initGame() {
+        if (typeof questions === 'undefined') {
+            questionText.innerText = "エラー：questions.jsが読み込まれていません";
+            return;
+        }
+        
+        if (currentMode === 'beginner') {
+            // 初心者モード：安全に最初の10問を取得
+            quizData = (questions.length > 0) ? questions.slice(0, 10) : [];
+        } else {
+            // 通常モード：全問からランダム30問
+            if (questions.length > 0) {
+                let shuffled = shuffle([...questions]);
+                quizData = shuffled.slice(0, 30);
+            } else {
+                quizData = [];
+            }
+        }
+        
+        if (quizData.length === 0) {
+            questionText.innerText = "問題データがありません。questions.jsを確認してください。";
+            return;
+        }
+        
+        currentQIndex = 0;
+        score = 0;
+        isQuestionFailed = false;
+        
+        charImg.src = getCurrentNormalImage();
+        updateGauge();
+        showQuestion();
+    }
+
+    // --- Sound Functions ---
+    function startGeneratedBGM(mode, level) {
+        if (isMuted) return;
+        if (bgmTimer) clearTimeout(bgmTimer); 
+        initAudio();
+        
+        if (mode === 'beginner') {
+            currentScoreData = bgmScores.beginner;
+            baseTempo = 200; 
+        } else {
+            if (level >= 30) { currentScoreData = bgmScores.level30; baseTempo = 100; } 
+            else if (level >= 20) { currentScoreData = bgmScores.level20; baseTempo = 120; } 
+            else if (level >= 10) { currentScoreData = bgmScores.level10; baseTempo = 130; } 
+            else { currentScoreData = bgmScores.level0; baseTempo = 180; }
+        }
+        noteIndex = 0;
+        playNextNote();
+    }
+
+    function playNextNote() {
+        if (isMuted) return;
+        if (!currentScoreData || currentScoreData.length === 0) return;
+        const noteData = currentScoreData[noteIndex];
+        const freq = NOTES[noteData.n];
+        const duration = noteData.l * baseTempo; 
+        if (freq > 0) playOscillator(freq, duration * 0.001 * 0.8, 'square', 0.03); 
+        noteIndex = (noteIndex + 1) % currentScoreData.length;
+        bgmTimer = setTimeout(playNextNote, duration);
+    }
+
+    function playOscillator(freq, duration, type, volume) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        osc.start(now);
+        osc.stop(now + duration);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.linearRampToValueAtTime(0, now + duration);
+    }
+
+    function stopBGM() {
+        if (bgmTimer) { clearTimeout(bgmTimer); bgmTimer = null; }
+    }
+
+    function toggleMute() {
+        isMuted = !isMuted;
+        const btn = document.getElementById("mute-btn");
+        if (isMuted) {
+            btn.innerText = "🔇";
+            stopBGM();
+        } else {
+            btn.innerText = "🔊";
+            if (document.getElementById("title-screen").style.display === "none") {
+                startGeneratedBGM(currentMode, score);
+            }
+        }
+    }
+
+    function playTypeSound() { if (!isMuted) { initAudio(); playOscillator(800 + Math.random() * 200, 0.05, 'square', 0.02); } }
+    function playGoodSound() { if (!isMuted) { initAudio(); playOscillator(660, 0.1, 'sine', 0.1); setTimeout(() => playOscillator(880, 0.3, 'sine', 0.1), 100); } }
+    function playBadSound() { if (!isMuted) { initAudio(); playOscillator(150, 0.2, 'sawtooth', 0.1); setTimeout(() => playOscillator(100, 0.3, 'sawtooth', 0.1), 200); } }
+    function playFanfare() {
+        if (isMuted) return;
+        stopBGM(); initAudio();
+        setTimeout(() => playOscillator(523.25, 0.15, 'square', 0.1), 0);
+        setTimeout(() => playOscillator(659.25, 0.15, 'square', 0.1), 150);
+        setTimeout(() => playOscillator(783.99, 0.15, 'square', 0.1), 300);
+        setTimeout(() => playOscillator(1046.50, 0.6, 'square', 0.1), 450);
+        setTimeout(() => {
+            if (!isMuted && document.getElementById("title-screen").style.display === "none") {
+                startGeneratedBGM(currentMode, score);
+            }
+        }, 1500);
+    }
+    function playStartSound() { if (!isMuted) { initAudio(); setTimeout(() => playOscillator(1046.50, 0.1, 'square', 0.1), 0); setTimeout(() => playOscillator(1318.51, 0.4, 'square', 0.1), 100); } }
+
+    // --- Helpers ---
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+    
+    function getCurrentNormalImage() {
+        if (score >= 30) return images.normal30 || images.normal20;
+        if (score >= 20) return images.normal20;
+        if (score >= 10) return images.normal10;
+        return images.normal;
+    }
+    
+    function updateGauge() {
+        let maxQ = quizData.length > 0 ? quizData.length : 1;
+        let percentage = Math.round((score / maxQ) * 100);
+        gaugeFill.style.height = percentage + "%";
+        scoreText.innerText = percentage + "%";
+        if (percentage < 30) { gaugeFill.style.background = "linear-gradient(0deg, #4facfe 0%, #00f2fe 100%)"; }
+        else if (percentage < 70) { gaugeFill.style.background = "linear-gradient(0deg, #43e97b 0%, #38f9d7 100%)"; }
+        else { gaugeFill.style.background = "linear-gradient(0deg, #fa709a 0%, #fee140 100%)"; }
+    }
+
+    // --- Core Logic ---
+    let typeWriterTimer;
+    function showDialogue(text) {
+        const bubble = document.getElementById("char-voice");
+        bubble.innerHTML = "";
+        if (typeWriterTimer) clearTimeout(typeWriterTimer);
+        let i = 0;
+        function typeChar() {
+            if (i < text.length) {
+                bubble.textContent += text.charAt(i);
+                playTypeSound();
+                i++;
+                typeWriterTimer = setTimeout(typeChar, 60);
+            }
+        }
+        typeChar();
+    }
+
+    let questionTypeTimer;
+    function showQuestionText(text) {
+        const qBox = document.getElementById("question-text");
+        qBox.innerHTML = "";
+        if (questionTypeTimer) clearTimeout(questionTypeTimer);
+        let i = 0;
+        function typeQ() {
+            if (i < text.length) {
+                qBox.textContent += text.charAt(i);
+                playTypeSound(); 
+                i++;
+                questionTypeTimer = setTimeout(typeQ, 40);
+            }
+        }
+        typeQ();
+    }
+
+    const preQuestions = [
+        "行くよ！", "次言うよ！", "じゃあ次はこれ！", "準備はいい？", "次の問題！",
+        "さあ、次！", "これはどうかな？", "集中してね！", "よく聞いて！", "次はこれだ！",
+        "どんどん行くよ！", "まだまだ行くよ！", "ついてこれる？", "次は難しいかも？", "さあ、頑張って！",
+        "次の勝負！", "気合入れて！", "深呼吸して…はい！", "準備万端？", "さあ、答えて！"
+    ];
+
+    const reactions = {
+        correct: ["その調子！", "正解！いいぞ！", "ポイント上昇中！", "やるね！", "素晴らしい！", "君は天才かも！？"],
+        wrong: ["ドンマイ！", "次は当てよう！", "復習が大事！", "あちゃー…", "惜しかったかも？"],
+        special10: "10問正解！いいペースだよ！",
+        special20: "20問正解！エライエライ！",
+        special30: "30問正解！先生も嬉しいよ！"
+    };
+
+    function showQuestion() {
+        if (currentQIndex >= quizData.length) {
+            finishGame();
+            return;
+        }
+
+        const q = quizData[currentQIndex];
+        isQuestionFailed = false;
+
+        const displayQuestionContent = () => {
+             showQuestionText(`Q${currentQIndex + 1}. ${q.q}`);
+             optionsDiv.innerHTML = "";
+             q.options.forEach((opt, index) => {
+                 const btn = document.createElement("button");
+                 btn.innerText = opt;
+                 btn.onclick = (e) => checkAnswer(index, q.ans, e.target);
+                 optionsDiv.appendChild(btn);
+             });
+             charImg.src = getCurrentNormalImage();
+             charImg.classList.remove("correct-anim", "wrong-anim");
+             showDialogue(""); 
+        };
+
+        let prePhrase = "";
+        if (currentQIndex === 0) {
+            prePhrase = "先生と一緒に頑張ろ！";
+        } else {
+            prePhrase = preQuestions[Math.floor(Math.random() * preQuestions.length)];
+        }
+
+        showDialogue(prePhrase);
+        questionText.innerHTML = "";
+        optionsDiv.innerHTML = "";
+        charImg.src = getCurrentNormalImage();
+
+        setTimeout(() => {
+            displayQuestionContent();
+        }, 1000);
+    }
+
+    function checkAnswer(selectedIndex, correctIndex, clickedBtn) {
+        if (selectedIndex === correctIndex) {
+            // Correct
+            const buttons = optionsDiv.querySelectorAll("button");
+            buttons.forEach(btn => btn.disabled = true);
+            clickedBtn.style.backgroundColor = "#ff99cc"; 
+
+            if (!isQuestionFailed) {
+                score++;
+                updateGauge();
+                startGeneratedBGM(currentMode, score); 
+            }
+
+            let specialReaction = null;
+            let specialImage = null;
+            if (!isQuestionFailed) {
+                if (score === 20) { specialReaction = reactions.special20; specialImage = images.special20; } 
+                else if (score === 30) { specialReaction = reactions.special30; specialImage = images.special30; } 
+                else if (score === 10) { specialReaction = reactions.special10; specialImage = images.special; }
+            }
+
+            if (specialImage) {
+                playFanfare();
+                showDialogue(specialReaction);
+                charImg.src = specialImage;
+                currentQIndex++;
+                setTimeout(showQuestion, 4000); 
+                return;
+            }
+
+            playGoodSound();
+            const randomPraise = reactions.correct[Math.floor(Math.random() * reactions.correct.length)];
+            showDialogue(randomPraise);
+            charImg.src = images.good; 
+            charImg.classList.add("correct-anim");
+            currentQIndex++;
+            setTimeout(showQuestion, 2000);
+
+        } else {
+            // Wrong
+            isQuestionFailed = true;
+            playBadSound();
+            const randomEncourage = reactions.wrong[Math.floor(Math.random() * reactions.wrong.length)];
+            showDialogue(randomEncourage);
+            charImg.src = images.bad; 
+            charImg.classList.add("wrong-anim");
+            clickedBtn.style.backgroundColor = "#999";
+            clickedBtn.disabled = true;
+        }
+    }
+
+    function finishGame() {
+        stopBGM();
+        let maxQ = quizData.length > 0 ? quizData.length : 1;
+        const finalPercentage = Math.round((score / maxQ) * 100);
+        questionText.innerText = `全問終了！最終ポイント: ${finalPercentage}%`;
+        
+        if (currentMode === 'normal' && finalPercentage > highScore) {
+            highScore = finalPercentage;
+            localStorage.setItem('socialQuizHighScore', highScore); 
+            highscoreNum.innerText = highScore; 
+            questionText.innerText += "\n🎉ハイスコア更新！🎉";
+        }
+
+        optionsDiv.innerHTML = '<button onclick="location.reload()">タイトルに戻る</button>'; 
+        
+        if ((currentMode === 'beginner' && score === 10) || 
+            (currentMode === 'normal' && score === 30)) {
+            showDialogue("とっても頑張ったね！<br>今度もよろしくね！"); 
+            charImg.src = images.special_max; 
+            playFanfare();
+            gaugeFill.style.height = "100%";
+            gaugeFill.style.background = "linear-gradient(0deg, #ff0844 0%, #ffb199 100%)";
+        } else {
+            showDialogue("お疲れ様！また挑戦してね！");
+            charImg.src = images.normal;
+        }
+    }
+</script>
+
+</body>
+</html>
